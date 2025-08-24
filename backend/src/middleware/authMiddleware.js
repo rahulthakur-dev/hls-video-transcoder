@@ -1,17 +1,18 @@
-const { verfiyJWT } = require("./utils");
-const User = require("./schema/user-schema");
+const { verfiyJWT } = require('../utils'); // keep your original util/typo if you want
 
-const excludeAuthURLs = new Set(['/login', '/token'])
+const excludeAuthURLs = new Set(['/login', '/token', '/logout']);
+const { getJwtSigningKey } = require('../config/oidc');
 
-const authMiddleware = async (req, res, next) => {
-    if (excludeAuthURLs.has(req.path)) {
-        console.log("Bypassing JWT verification for" + req.path);
-        next();
-        return;
-    }
+async function authMiddleware(req, res, next) {
+  if (excludeAuthURLs.has(req.path)) {
+    return next();
+  }
+  try {
+    const { ACCESS_TOKEN: accessToken } = req.signedCookies || {};
+    if (!accessToken) return res.status(401).send('Unauthenticated');
 
-    const { ACCESS_TOKEN: accessToken } = req.signedCookies;
-    if (verfiyJWT(accessToken, jwtSigningKey)){
+
+    if (verfiyJWT(accessToken, getJwtSigningKey())){
       console.log('hello');
         
     //     // ===== ADD: upsert user in MongoDB (idempotent) =====
@@ -61,7 +62,14 @@ const authMiddleware = async (req, res, next) => {
         next();
     }
 
-    else res.status(401).send("Unauthenticated");
+
+
+
+    return next();
+  } catch (e) {
+    console.error('[authMiddleware]', e);
+    return res.status(401).send('Unauthenticated');
+  }
 }
 
 module.exports = authMiddleware;

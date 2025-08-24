@@ -10,6 +10,8 @@ const env = {
     COGNITO_CALLBACK_URL: process.env.COGNITO_CALLBACK_URL,
     COGNITO_AUTH_ROLE_ARN: process.env.COGNITO_AUTH_ROLE_ARN,
     COGNITO_DOMAIN: process.env.COGNITO_DOMAIN,
+    ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
+    COGNITO_LOGOUT_URL: process.env.COGNITO_LOGOUT_URL,
 };
 
 module.exports = env;
