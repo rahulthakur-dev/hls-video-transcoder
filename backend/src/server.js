@@ -45,6 +45,26 @@ app.get('/', (req, res) => {
 app.use(authRoutes);
 app.use(appRoutes);
 
+const { generateCdnUrl } = require('./secrets/generateCloudflareSecret');
+
+
+app.post('/api/generate-cdn', async (req, res) => {
+  const { address, ttlSeconds } = req.body;
+  console.log(">>> Generating CDN URL for address:", address, "with ttlSeconds:", ttlSeconds);
+  if (!address) {
+    return res.status(400).json({ error: 'Missing address' });
+  }
+  // Default to 1 hour if ttlSeconds not provided
+  const expires = Number.isInteger(ttlSeconds) ? ttlSeconds : 3600;
+  try {
+    const cdnUrl = await generateCdnUrl(address, expires);
+    res.json({ url: cdnUrl, expiresIn: expires });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Start
 app.listen(env.PORT, () => {
   console.log('Server started on port', env.PORT);
